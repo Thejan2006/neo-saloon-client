@@ -24,6 +24,16 @@ model User {
   profileImage           String           @default("/images/default-profile.png")
   sentWelcomeMessages    WelcomeMessage[] @relation("WelcomeMessageSender")
   receivedWelcomeMessage WelcomeMessage?  @relation("WelcomeMessageRecipient")
+  orders                 Order[]
+  carts                  Cart[]
+  customerAppointments   Appointment[]    @relation("AppointmentCustomer")
+  staffAppointments      Appointment[]    @relation("AppointmentStaff")
+  staffLeaves            Leave[]          @relation("LeaveStaff")
+  approvedLeaves         Leave[]          @relation("LeaveApprover")
+  payments               Payment[]
+  notifications          Notification[]
+  otps                   OTP[]
+  activityLogs           Log[]            @relation("LogActor")
 }
 
 model WelcomeMessage {
@@ -53,11 +63,13 @@ model Product {
   stock       Int           @default(0)
   // status String @default("ACTIVE") // ACTIVE, INACTIVE, DISCONTINUED
   status      ProductStatus @default(ACTIVE)
-  price       Float
-  compareAt   Float?
+  price       Decimal       @db.Decimal(10, 2)
+  compareAt   Decimal?      @db.Decimal(10, 2)
   brand       String?
   model       String?
   media       Media[] // product have multiple media
+  orderItems  OrderItem[]
+  cartItems   CartItem[]
 }
 
 enum mediaTypeEnum {
@@ -73,4 +85,280 @@ model Media {
   type      mediaTypeEnum
   productId String
   product   Product       @relation(fields: [productId], references: [id])
+}
+
+enum orderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  date            DateTime    @default(now())
+  deliveredStatus orderStatus @default(PENDING)
+  placedByUserId  String
+  placedByUser    User        @relation(fields: [placedByUserId], references: [id], onDelete: Cascade)
+  items           OrderItem[]
+  payments        Payment[]
+
+  @@index([placedByUserId])
+  @@index([deliveredStatus])
+  @@index([date])
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     Int
+  productId   String
+  quantity    Int
+  unitPrice   Decimal  @db.Decimal(10, 2)
+  totalPrice  Decimal  @db.Decimal(10, 2)
+  productName String?
+  createdAt   DateTime @default(now())
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+enum cartStatus {
+  ACTIVE
+  ABANDONED
+  CONVERTED
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String
+  status    cartStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, productId])
+  @@index([productId])
+}
+
+enum paymentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+model Payment {
+  id                String        @id @default(uuid())
+  orderId           Int
+  userId            String
+  provider          String
+  providerReference String        @unique
+  status            paymentStatus @default(PENDING)
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("LKR")
+  failureReason     String?
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([userId])
+  @@index([status])
+}
+
+enum serviceStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+model Service {
+  id              String        @id @default(uuid())
+  name            String
+  description     String
+  durationMinutes Int
+  price           Decimal       @db.Decimal(10, 2)
+  compareAtPrice  Decimal?      @db.Decimal(10, 2)
+  status          serviceStatus @default(ACTIVE)
+  category        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  appointments    Appointment[]
+
+  @@index([status])
+  @@index([category])
+  @@index([name])
+}
+
+enum appointmentStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model Appointment {
+  id                 String            @id @default(uuid())
+  customerId         String
+  serviceId          String
+  staffId            String?
+  status             appointmentStatus @default(PENDING)
+  startAt            DateTime
+  endAt              DateTime
+  notes              String?
+  cancellationReason String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  customer           User              @relation("AppointmentCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  staff              User?             @relation("AppointmentStaff", fields: [staffId], references: [id], onDelete: SetNull)
+  service            Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@index([staffId])
+  @@index([serviceId])
+  @@index([startAt])
+  @@index([status])
+}
+
+model Holiday {
+  id          String    @id @default(uuid())
+  name        String
+  date        DateTime
+  endDate     DateTime?
+  recurring   Boolean   @default(false)
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([date])
+  @@index([endDate])
+}
+
+enum leaveType {
+  ANNUAL
+  SICK
+  EMERGENCY
+  UNPAID
+  OTHER
+}
+
+enum leaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model Leave {
+  id           String      @id @default(uuid())
+  staffId      String
+  type         leaveType
+  status       leaveStatus @default(PENDING)
+  startAt      DateTime
+  endAt        DateTime
+  reason       String?
+  approvedById String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  staff        User        @relation("LeaveStaff", fields: [staffId], references: [id], onDelete: Cascade)
+  approvedBy   User?       @relation("LeaveApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([staffId])
+  @@index([approvedById])
+  @@index([status])
+  @@index([startAt])
+  @@index([endAt])
+}
+
+model Log {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation("LogActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+enum notificationStatus {
+  UNREAD
+  READ
+}
+
+model Notification {
+  id          String             @id @default(uuid())
+  recipientId String
+  title       String
+  content     String
+  type        String?
+  status      notificationStatus @default(UNREAD)
+  actionUrl   String?
+  metadata    Json?
+  readAt      DateTime?
+  createdAt   DateTime           @default(now())
+  recipient   User               @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum otpPurpose {
+  LOGIN
+  PHONE_VERIFICATION
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  OTHER
+}
+
+model OTP {
+  id         String     @id @default(uuid())
+  userId     String?
+  identifier String
+  purpose    otpPurpose
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int        @default(0)
+  createdAt  DateTime   @default(now())
+  user       User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([identifier])
+  @@index([purpose])
+  @@index([expiresAt])
 }
