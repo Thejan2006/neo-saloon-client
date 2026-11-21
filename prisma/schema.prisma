@@ -172,22 +172,32 @@ enum paymentStatus {
 model Payment {
   id                String        @id @default(uuid())
   orderId           Int
-  userId            String
+  userId            String?
   provider          String
   providerReference String        @unique
-  status            paymentStatus @default(PENDING)
+  status            paymentStatus @default(PENDING) 
+  reviewedByUserId     String?
   amount            Decimal       @db.Decimal(10, 2)
   currency          String        @default("LKR")
   failureReason     String?
   paidAt            DateTime?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
+  fee               Decimal?      @db.Decimal(10, 2) // Optional field for storing payment processing fees
+  method            Paymentmethod @default(CARD) // Default payment method set to CARD
   order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
   user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedByUser    User?         @relation("PaymentReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)    
 
   @@index([orderId])
   @@index([userId])
   @@index([status])
+}
+
+enum Paymentmethod { // payment have 3 methods
+  CARD
+  CASH_ON_DELIVERY
+  ONLINE
 }
 
 enum serviceStatus {
