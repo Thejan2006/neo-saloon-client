@@ -188,7 +188,7 @@ model Payment {
   order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
   user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   reviewedByUser    User?         @relation("PaymentReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)    
-
+  
   @@index([orderId])
   @@index([userId])
   @@index([status])
@@ -248,7 +248,12 @@ model Appointment {
   customer           User              @relation("AppointmentCustomer", fields: [customerId], references: [id], onDelete: Cascade)
   staff              User?             @relation("AppointmentStaff", fields: [staffId], references: [id], onDelete: SetNull)
   service            Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
-
+  paymentID          String? @unique
+  startTime          DateTime
+  endTime            DateTime
+  payment            Payment?          @relation(fields: [paymentID], references: [id], onDelete: SetNull)
+  note              String?
+  appointmentTotalAdjestments AppointmentTotalAdjestment[]
   @@index([customerId])
   @@index([staffId])
   @@index([serviceId])
@@ -371,4 +376,24 @@ model OTP {
   @@index([identifier])
   @@index([purpose])
   @@index([expiresAt])
+}
+model AppointmentTotalAdjestment {
+  id                 String            @id @default(uuid())
+  appointmentId      String
+  adjustmentType     String
+  adjustmentAmount   Decimal           @db.Decimal(10, 2)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  appointment        Appointment       @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+}
+model AppoinmentService{
+   id               String            @id @default(uuid())
+   appointmentId    String
+   serviceId        String
+   price            Decimal           @db.Decimal(10, 2)
+   name             String
+
+   appointment        Appointment       @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
 }
