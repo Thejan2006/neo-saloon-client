@@ -31,6 +31,7 @@ model User {
   staffLeaves            Leave[]          @relation("LeaveStaff")
   approvedLeaves         Leave[]          @relation("LeaveApprover")
   payments               Payment[]
+  reviewedPayments       Payment[]        @relation("PaymentReviewer")
   notifications          Notification[]
   otps                   OTP[]
   activityLogs           Log[]            @relation("LogActor")
@@ -186,8 +187,9 @@ model Payment {
   fee               Decimal?      @db.Decimal(10, 2) // Optional field for storing payment processing fees
   method            Paymentmethod @default(CARD) // Default payment method set to CARD
   order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
   reviewedByUser    User?         @relation("PaymentReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)    
+  appointment       Appointment?  @relation("AppointmentPayment")
   
   @@index([orderId])
   @@index([userId])
@@ -251,9 +253,10 @@ model Appointment {
   paymentID          String? @unique
   startTime          DateTime
   endTime            DateTime
-  payment            Payment?          @relation(fields: [paymentID], references: [id], onDelete: SetNull)
+  payment            Payment?          @relation("AppointmentPayment", fields: [paymentID], references: [id], onDelete: SetNull)
   note              String?
   appointmentTotalAdjestments AppointmentTotalAdjestment[]
+  appoinmentServices          AppoinmentService[]
   @@index([customerId])
   @@index([staffId])
   @@index([serviceId])
