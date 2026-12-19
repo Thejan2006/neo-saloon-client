@@ -155,10 +155,20 @@ export default function ClientDashboard() {
             <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">N</span>
             <span className="text-xs">NEO SALOON</span>
           </a>
-          <Button variant="ghost" size="sm" onClick={handleLogout}>
-            <LogOut aria-hidden="true" />
-            Sign out
-          </Button>
+          <div className="flex items-center gap-2">
+            <a
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              href="/dashboard/hair-studio"
+              aria-label="Open Hair Studio"
+            >
+              <Scissors aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">Hair Studio</span>
+            </a>
+            <Button variant="ghost" size="sm" onClick={handleLogout}>
+              <LogOut aria-hidden="true" />
+              Sign out
+            </Button>
+          </div>
         </div>
       </header>
 
