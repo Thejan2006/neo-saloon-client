@@ -41,9 +41,12 @@ export async function createAppointment(customerId: string, input: unknown) {
     where: {
       id: parsed.data.serviceId,
       status: "ACTIVE",
+      category: { isActive: true },
     },
     select: {
       id: true,
+      name: true,
+      price: true,
       durationMinutes: true,
     },
   });
@@ -81,6 +84,13 @@ export async function createAppointment(customerId: string, input: unknown) {
       endTime: endAt,
       notes: parsed.data.notes,
       note: parsed.data.notes,
+      appoinmentServices: {
+        create: {
+          serviceId: service.id,
+          name: service.name,
+          price: service.price,
+        },
+      },
     },
   });
 }

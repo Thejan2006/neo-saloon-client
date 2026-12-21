@@ -35,6 +35,7 @@ model User {
   notifications          Notification[]
   otps                   OTP[]
   activityLogs           Log[]            @relation("LogActor")
+  serviceAssignments     ServiceStaff[]   @relation("ServiceStaff")
 }
 
 model WelcomeMessage {
@@ -209,21 +210,48 @@ enum serviceStatus {
 }
 
 model Service {
-  id              String        @id @default(uuid())
-  name            String
-  description     String
-  durationMinutes Int
-  price           Decimal       @db.Decimal(10, 2)
-  compareAtPrice  Decimal?      @db.Decimal(10, 2)
-  status          serviceStatus @default(ACTIVE)
-  category        String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  appointments    Appointment[]
+  id               String           @id @default(uuid())
+  name             String
+  description      String
+  durationMinutes  Int
+  price            Decimal          @db.Decimal(10, 2)
+  compareAtPrice   Decimal?         @db.Decimal(10, 2)
+  imageUrl         String?
+  status           serviceStatus    @default(ACTIVE)
+  categoryId       String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  category         ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  appointments     Appointment[]
+  staffAssignments ServiceStaff[]   @relation("ServiceStaff")
 
   @@index([status])
-  @@index([category])
+  @@index([categoryId])
   @@index([name])
+}
+
+model ServiceCategory {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  services    Service[]
+
+  @@index([isActive])
+  @@index([name])
+}
+
+model ServiceStaff {
+  serviceId String
+  staffId   String
+  createdAt DateTime @default(now())
+  service   Service  @relation("ServiceStaff", fields: [serviceId], references: [id], onDelete: Cascade)
+  staff     User     @relation("ServiceStaff", fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, staffId])
+  @@index([staffId])
 }
 
 enum appointmentStatus {
