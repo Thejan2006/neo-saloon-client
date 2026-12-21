@@ -1,5 +1,11 @@
 import prisma from "@/lib/prisma";
 import { ServiceCreationSchema } from "@/types/dto/ServiceCreation";
+import {
+  assertValidCategory,
+  assertValidStaffIds,
+  formatService,
+  ServiceManagementError,
+} from "@/app/controllers/services/serviceManagement";
 
 export const sampleServices = [
   {
@@ -30,44 +36,109 @@ export const sampleServices = [
 
 export async function createService(input: unknown) {
   const parsed = ServiceCreationSchema.parse(input);
+  await assertValidCategory(parsed.categoryId);
+  const staffIds = [...new Set(parsed.staffIds ?? [])];
+  await assertValidStaffIds(staffIds);
 
-  return prisma.service.upsert({
-    where: { id: parsed.id },
-    create: {
-      id: parsed.id,
-      name: parsed.name,
-      description: parsed.description,
-      durationMinutes: parsed.durationMinutes,
-      price: parsed.price,
-      category: parsed.category,
-      status: "ACTIVE",
-    },
-    update: {
-      name: parsed.name,
-      description: parsed.description,
-      durationMinutes: parsed.durationMinutes,
-      price: parsed.price,
-      category: parsed.category,
-      status: "ACTIVE",
-    },
-  });
+  try {
+    const service = await prisma.service.create({
+      data: {
+        id: parsed.id,
+        name: parsed.name,
+        description: parsed.description,
+        durationMinutes: parsed.durationMinutes,
+        price: parsed.price,
+        imageUrl: parsed.imageUrl,
+        categoryId: parsed.categoryId,
+        status: "ACTIVE",
+        staffAssignments: {
+          create: staffIds.map((staffId) => ({ staffId })),
+        },
+      },
+      include: {
+        category: { select: { id: true, name: true, isActive: true } },
+        staffAssignments: {
+          select: {
+            staff: {
+              select: { id: true, firstname: true, lastname: true, role: true },
+            },
+          },
+        },
+      },
+    });
+
+    return formatService(service);
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2002"
+    ) {
+      throw new ServiceManagementError(
+        "CONFLICT",
+        "A service with this id already exists",
+      );
+    }
+    throw error;
+  }
 }
 
 export async function ensureSampleServices() {
-  await Promise.all(sampleServices.map((service) => createService(service)));
+  const categories = new Map<string, string>();
+
+  for (const service of sampleServices) {
+    const category = await prisma.serviceCategory.upsert({
+      where: { name: service.category },
+      create: { name: service.category },
+      update: { isActive: true },
+      select: { id: true },
+    });
+    categories.set(service.category, category.id);
+  }
+
+  await Promise.all(
+    sampleServices.map((service) =>
+      prisma.service.upsert({
+        where: { id: service.id },
+        create: {
+          id: service.id,
+          name: service.name,
+          description: service.description,
+          durationMinutes: service.durationMinutes,
+          price: service.price,
+          categoryId: categories.get(service.category),
+          status: "ACTIVE",
+        },
+        update: {
+          name: service.name,
+          description: service.description,
+          durationMinutes: service.durationMinutes,
+          price: service.price,
+          categoryId: categories.get(service.category),
+          status: "ACTIVE",
+        },
+      }),
+    ),
+  );
 }
 
 export async function getActiveServices() {
   return prisma.service.findMany({
-    where: { status: "ACTIVE" },
-    orderBy: [{ category: "asc" }, { name: "asc" }],
-    select: {
-      id: true,
-      name: true,
-      description: true,
-      durationMinutes: true,
-      price: true,
-      category: true,
+    where: {
+      status: "ACTIVE",
+      category: { isActive: true },
     },
-  });
+    orderBy: [{ category: { name: "asc" } }, { name: "asc" }],
+    include: {
+      category: { select: { id: true, name: true, isActive: true } },
+      staffAssignments: {
+        select: {
+          staff: {
+            select: { id: true, firstname: true, lastname: true, role: true },
+          },
+        },
+      },
+    },
+  }).then((services) => services.map(formatService));
 }
