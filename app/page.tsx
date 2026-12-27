@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Award,
   Camera,
   Check,
+  ChevronLeft,
   ChevronRight,
   Clock3,
   ExternalLink,
@@ -21,72 +23,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
-
-const SALON_IMAGES = {
-  // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/hero-salon.jpg"
-  hero: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1800&q=85",
-  // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/about-salon.jpg"
-  about: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1200&q=85",
-  owner: {
-    // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/salon-owner.jpg"
-    photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=700&q=85",
-  },
-  management: [
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/management-lead.jpg"
-      photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/management-stylist.jpg"
-      photo: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=700&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/management-operations.jpg"
-      photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=85",
-    },
-  ],
-  gallery: [
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/gallery-balayage.jpg"
-      photo: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/gallery-cut.jpg"
-      photo: "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=900&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/gallery-color.jpg"
-      photo: "https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=900&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/gallery-styling.jpg"
-      photo: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=900&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/gallery-treatment.jpg"
-      photo: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/gallery-bridal.jpg"
-      photo: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=900&q=85",
-    },
-  ],
-  clientPhotos: [
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/client-after-cut-1.jpg"
-      photo: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=700&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/client-after-cut-2.jpg"
-      photo: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=85",
-    },
-    {
-      // 👉 REPLACE THIS IMAGE WITH YOUR OWN: "/images/client-after-cut-3.jpg"
-      photo: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=85",
-    },
-  ],
-};
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { SALON_CONTENT } from "@/config/salonImages";
 
 const NAV_ITEMS = [
   { label: "Home", href: "#home" },
@@ -130,35 +68,8 @@ const SERVICES = [
   },
 ];
 
-const GALLERY = [
-  { title: "Sunlit Balayage", stylist: "Maya", photo: SALON_IMAGES.gallery[0].photo },
-  { title: "Modern Sculpted Cut", stylist: "Nina", photo: SALON_IMAGES.gallery[1].photo },
-  { title: "Copper Dimension", stylist: "Ariana", photo: SALON_IMAGES.gallery[2].photo },
-  { title: "Editorial Finish", stylist: "Sofia", photo: SALON_IMAGES.gallery[3].photo },
-  { title: "Glass Skin Ritual", stylist: "Leah", photo: SALON_IMAGES.gallery[4].photo },
-  { title: "Bridal Glow", stylist: "Camila", photo: SALON_IMAGES.gallery[5].photo },
-];
-
-const TESTIMONIALS = [
-  {
-    name: "Olivia R.",
-    service: "Balayage & Gloss",
-    review: "My hair has never felt this healthy. Maya listened to every detail and gave me the softest dimensional color.",
-    photo: SALON_IMAGES.clientPhotos[0].photo,
-  },
-  {
-    name: "Samira K.",
-    service: "Curly Hair Shape",
-    review: "The cut finally works with my natural texture. The consultation was thoughtful and the finish was beautiful.",
-    photo: SALON_IMAGES.clientPhotos[1].photo,
-  },
-  {
-    name: "Emma L.",
-    service: "Signature Haircut",
-    review: "A calm, polished experience from start to finish. I left with a cut that is effortless to style at home.",
-    photo: SALON_IMAGES.clientPhotos[2].photo,
-  },
-];
+const GALLERY = SALON_CONTENT.gallery;
+const TESTIMONIALS = SALON_CONTENT.testimonials;
 
 const OUTLETS = [
   {
@@ -212,6 +123,30 @@ function SectionHeading({
   );
 }
 
+function Reveal({
+  children,
+  className = "",
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export default function Home() {
   const router = useRouter();
   const [authStatus, setAuthStatus] = useState<AuthStatus>("loading");
@@ -222,6 +157,11 @@ export default function Home() {
   const [authFeedback, setAuthFeedback] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [contactFeedback, setContactFeedback] = useState("");
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [galleryIndex, setGalleryIndex] = useState(0);
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -265,8 +205,33 @@ export default function Home() {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [authModalOpen]);
 
+  useEffect(() => {
+    if (heroPaused || prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setHeroIndex((index) => (index + 1) % SALON_CONTENT.heroSlides.length);
+    }, 6500);
+
+    return () => window.clearInterval(timer);
+  }, [heroPaused, prefersReducedMotion]);
+
   const isLoggedIn = authStatus === "customer" || authStatus === "admin";
   const dashboardHref = authStatus === "admin" ? "/admin" : "/dashboard";
+  const activeHero = SALON_CONTENT.heroSlides[heroIndex];
+  const activeGallery = GALLERY[galleryIndex];
+  const activeTestimonial = TESTIMONIALS[testimonialIndex];
+
+  function changeHero(step: number) {
+    setHeroIndex((index) => (index + step + SALON_CONTENT.heroSlides.length) % SALON_CONTENT.heroSlides.length);
+  }
+
+  function changeGallery(step: number) {
+    setGalleryIndex((index) => (index + step + GALLERY.length) % GALLERY.length);
+  }
+
+  function changeTestimonial(step: number) {
+    setTestimonialIndex((index) => (index + step + TESTIMONIALS.length) % TESTIMONIALS.length);
+  }
 
   function openAuth(view: AuthView) {
     setAuthView(view);
@@ -372,17 +337,19 @@ export default function Home() {
 
           <div className="hidden items-center gap-3 lg:flex">
             {isLoggedIn ? (
-              <Link href={dashboardHref} className="inline-flex items-center gap-2 rounded-full bg-[#1f1f1c] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3b3934]">
-                Go to Dashboard <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
+              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }}>
+                <Link href={dashboardHref} className="inline-flex items-center gap-2 rounded-full bg-[#1f1f1c] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3b3934]">
+                  Go to Dashboard <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </motion.div>
             ) : (
               <>
                 <button type="button" onClick={() => openAuth("login")} className="px-3 py-2 text-sm font-semibold">
                   Sign In
                 </button>
-                <button type="button" onClick={() => openAuth("register")} className="rounded-full bg-[#1f1f1c] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3b3934]">
+                <motion.button type="button" whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }} onClick={() => openAuth("register")} className="rounded-full bg-[#1f1f1c] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3b3934]">
                   Create Account
-                </button>
+                </motion.button>
               </>
             )}
           </div>
@@ -419,8 +386,27 @@ export default function Home() {
 
       {authError ? <p className="fixed right-5 top-24 z-50 max-w-sm rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-lg" role="status">{authError}</p> : null}
 
-      <section id="home" className="relative min-h-[760px] scroll-mt-24 overflow-hidden pt-20">
-        <img src={SALON_IMAGES.hero} alt="Elegant modern salon interior" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+      <section
+        id="home"
+        className="relative min-h-[760px] scroll-mt-24 overflow-hidden pt-20"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        onFocus={() => setHeroPaused(true)}
+        onBlur={() => setHeroPaused(false)}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.img
+            key={activeHero.image}
+            src={activeHero.image}
+            alt="Elegant modern salon interior"
+            className="absolute inset-0 h-full w-full object-cover"
+            fetchPriority="high"
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.85, ease: "easeOut" }}
+          />
+        </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-r from-[#171714]/95 via-[#171714]/65 to-[#171714]/20" />
         <div className="relative mx-auto flex min-h-[680px] max-w-7xl items-center px-5 py-24 sm:px-8">
           <div className="max-w-3xl text-white">
@@ -428,25 +414,39 @@ export default function Home() {
               <Sparkles className="size-4 text-[#ddb36e]" aria-hidden="true" />
               Where confidence begins
             </div>
-            <h1 className="text-5xl font-semibold leading-[1.03] tracking-[-0.055em] sm:text-7xl lg:text-[92px]">
-              Your beauty,
-              <span className="block font-serif italic font-normal text-[#e1b66f]">considered.</span>
-            </h1>
-            <p className="mt-7 max-w-xl text-base leading-8 text-white/75 sm:text-lg">
-              Thoughtful hair, skin, and nail artistry in a calm, modern studio. Every visit is personal, precise, and entirely yours.
-            </p>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`${activeHero.title}-${activeHero.subtitle}`}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -16 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.55 }}
+              >
+                <h1 className="text-5xl font-semibold leading-[1.03] tracking-[-0.055em] sm:text-7xl lg:text-[92px]">
+                  {activeHero.title}
+                  <span className="block font-serif italic font-normal text-[#e1b66f]">{activeHero.subtitle}</span>
+                </h1>
+                <p className="mt-7 max-w-xl text-base leading-8 text-white/75 sm:text-lg">
+                  {activeHero.description}
+                </p>
+              </motion.div>
+            </AnimatePresence>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="#services" className="inline-flex items-center gap-2 rounded-full bg-[#d4a860] px-6 py-4 text-sm font-bold text-[#1f1f1c] transition hover:bg-[#e5c27f]">
-                Explore Services <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-              {isLoggedIn ? (
-                <Link href={dashboardHref} className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
-                  Go to Dashboard <ArrowRight className="size-4" aria-hidden="true" />
+              <motion.div whileHover={{ y: -3, scale: 1.02 }} whileTap={{ scale: 0.96 }}>
+                <Link href="#services" className="inline-flex items-center gap-2 rounded-full bg-[#d4a860] px-6 py-4 text-sm font-bold text-[#1f1f1c] shadow-[0_12px_35px_-18px_rgba(212,168,96,.9)] transition hover:bg-[#e5c27f]">
+                  Explore Services <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
+              </motion.div>
+              {isLoggedIn ? (
+                <motion.div whileHover={{ y: -3 }} whileTap={{ scale: 0.96 }}>
+                  <Link href={dashboardHref} className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
+                    Go to Dashboard <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </motion.div>
               ) : (
-                <button type="button" onClick={() => openAuth("register")} className="rounded-full border border-white/30 bg-white/10 px-6 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
+                <motion.button type="button" whileHover={{ y: -3 }} whileTap={{ scale: 0.96 }} onClick={() => openAuth("register")} className="rounded-full border border-white/30 bg-white/10 px-6 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20">
                   Join Neo Saloon
-                </button>
+                </motion.button>
               )}
             </div>
             <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/70">
@@ -456,12 +456,25 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <div className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/20 bg-black/25 px-4 py-3 backdrop-blur-md">
+          <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => changeHero(-1)} className="grid size-9 place-items-center rounded-full text-white hover:bg-white/10" aria-label="Previous hero slide">
+            <ChevronLeft className="size-5" />
+          </motion.button>
+          <div className="flex gap-2" aria-label="Hero slide indicators">
+            {SALON_CONTENT.heroSlides.map((slide, index) => (
+              <button key={slide.image} type="button" onClick={() => setHeroIndex(index)} className={`h-2 rounded-full transition-all ${index === heroIndex ? "w-7 bg-[#d4a860]" : "w-2 bg-white/45 hover:bg-white/75"}`} aria-label={`Show slide ${index + 1}`} aria-current={index === heroIndex} />
+            ))}
+          </div>
+          <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => changeHero(1)} className="grid size-9 place-items-center rounded-full text-white hover:bg-white/10" aria-label="Next hero slide">
+            <ChevronRight className="size-5" />
+          </motion.button>
+        </div>
       </section>
 
       <section id="about" className="scroll-mt-24 px-5 py-24 sm:px-8 lg:py-32">
-        <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.95fr_1.05fr]">
+        <Reveal className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.95fr_1.05fr]">
           <div className="relative">
-            <img src={SALON_IMAGES.about} alt="Neo Saloon stylist at work" className="h-[520px] w-full rounded-[32px] object-cover" />
+            <img src={SALON_CONTENT.about.image} alt="Neo Saloon stylist at work" className="h-[520px] w-full rounded-[32px] object-cover" />
             <div className="absolute -bottom-7 -right-2 rounded-2xl bg-[#1f1f1c] p-5 text-white shadow-2xl sm:right-8">
               <p className="text-3xl font-semibold">12+</p>
               <p className="mt-1 text-xs uppercase tracking-[0.18em] text-white/60">Years of artistry</p>
@@ -483,43 +496,39 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="mx-auto mt-24 max-w-7xl">
+        <Reveal className="mx-auto mt-24 max-w-7xl" delay={0.12}>
           <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <SectionHeading eyebrow="Owner & Management" title="Meet the people behind the experience." description="A dedicated leadership team committed to craft, care, and a consistently exceptional salon experience." />
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#69655e]"><Sparkles className="size-4 text-[#9a6a28]" /> People-first leadership</span>
           </div>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            <article className="overflow-hidden rounded-[28px] border border-[#d9b16f]/60 bg-[#1f1f1c] text-white md:col-span-2 lg:col-span-1">
-              <img src={SALON_IMAGES.owner.photo} alt="Portrait of salon owner Elena Marlow" className="h-72 w-full object-cover" />
+            <motion.article whileHover={{ y: -7 }} transition={{ duration: 0.25 }} className="group overflow-hidden rounded-[28px] border border-[#d9b16f]/60 bg-[#1f1f1c] text-white transition-shadow hover:shadow-[0_18px_45px_-28px_rgba(154,106,40,.8)] md:col-span-2 lg:col-span-1">
+              <img src={SALON_CONTENT.owner.image} alt={`Portrait of salon owner ${SALON_CONTENT.owner.name}`} className="h-72 w-full object-cover transition duration-700 group-hover:scale-105" />
               <div className="p-6">
                 <span className="rounded-full bg-[#d4a860] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#1f1f1c]">Owner</span>
-                <h3 className="mt-4 text-xl font-semibold">Elena Marlow</h3>
-                <p className="mt-1 text-sm text-[#d4a860]">Founder & Creative Director</p>
-                <p className="mt-4 text-sm leading-6 text-white/65">Elena built Neo Saloon to make expert beauty care feel calm, inclusive, and deeply personal.</p>
+                <h3 className="mt-4 text-xl font-semibold">{SALON_CONTENT.owner.name}</h3>
+                <p className="mt-1 text-sm text-[#d4a860]">{SALON_CONTENT.owner.role}</p>
+                <p className="mt-4 text-sm leading-6 text-white/65">{SALON_CONTENT.owner.bio}</p>
               </div>
-            </article>
-            {[
-              { name: "Maya Chen", role: "Salon Director", bio: "Guides our artist team with an eye for detail and a passion for confident, wearable beauty.", photo: SALON_IMAGES.management[0].photo },
-              { name: "Nina Patel", role: "Senior Stylist", bio: "Specializes in modern cuts and texture, creating shapes that grow out beautifully.", photo: SALON_IMAGES.management[1].photo },
-              { name: "Jordan Ellis", role: "Studio Manager", bio: "Keeps every visit seamless, warm, and beautifully organized from booking to goodbye.", photo: SALON_IMAGES.management[2].photo },
-            ].map((member) => (
-              <article key={member.name} className="overflow-hidden rounded-[28px] border border-black/8 bg-white">
-                <img src={member.photo} alt={`Portrait of ${member.name}`} className="h-72 w-full object-cover" />
+            </motion.article>
+            {SALON_CONTENT.management.map((member) => (
+              <motion.article key={member.name} whileHover={{ y: -7 }} transition={{ duration: 0.25 }} className="group overflow-hidden rounded-[28px] border border-black/8 bg-white transition-shadow hover:border-[#d4a860]/70 hover:shadow-[0_18px_45px_-28px_rgba(154,106,40,.8)]">
+                <img src={member.image} alt={`Portrait of ${member.name}`} className="h-72 w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="p-6">
                   <h3 className="text-xl font-semibold">{member.name}</h3>
                   <p className="mt-1 text-sm font-medium text-[#9a6a28]">{member.role}</p>
                   <p className="mt-4 text-sm leading-6 text-[#716d65]">{member.bio}</p>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section id="services" className="scroll-mt-24 bg-[#1f1f1c] px-5 py-24 text-white sm:px-8 lg:py-32">
-        <div className="mx-auto max-w-7xl">
+        <Reveal className="mx-auto max-w-7xl">
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <SectionHeading eyebrow="Services & Prices" title="Considered care, clearly priced." description="A focused menu of signature salon services. Each appointment begins with a consultation so every detail fits you." light />
             <p className="max-w-sm text-sm leading-6 text-white/55">Prices may vary by hair length, density, and the level of expertise required. Your artist will confirm before beginning.</p>
@@ -549,58 +558,120 @@ export default function Home() {
               </article>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section id="gallery" className="scroll-mt-24 px-5 py-24 sm:px-8 lg:py-32">
-        <div className="mx-auto max-w-7xl">
+        <Reveal className="mx-auto max-w-7xl">
           <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
             <SectionHeading eyebrow="Successful Client Projects" title="Real transformations, made personal." description="A glimpse at recent work by our artists. Every look begins with a conversation and ends with a finish that feels unmistakably you." />
             <div className="flex items-center gap-2 text-sm font-semibold text-[#716d65]"><Camera className="size-5" /> Follow @neosaloon</div>
           </div>
-          <div className="mt-14 grid auto-rows-[260px] grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {GALLERY.map((project, index) => (
-              <article key={project.title} className={`group relative overflow-hidden rounded-[26px] ${index === 0 || index === 5 ? "sm:row-span-2" : ""}`}>
-                <img src={project.photo} alt={`${project.title} by ${project.stylist}`} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/0 to-black/0" />
-                <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-                  <p className="text-xs uppercase tracking-[0.16em] text-white/65">Stylist · {project.stylist}</p>
-                  <h3 className="mt-2 text-xl font-semibold">{project.title}</h3>
+
+          <div className="mt-14 overflow-hidden rounded-[32px] bg-[#1f1f1c]">
+            <div className="grid lg:grid-cols-[1.35fr_0.65fr]">
+              <div className="relative min-h-[420px] overflow-hidden">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.img
+                    key={activeGallery.image}
+                    src={activeGallery.image}
+                    alt={`${activeGallery.title} by ${activeGallery.stylist}`}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    initial={prefersReducedMotion ? false : { opacity: 0, x: 35 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, x: -35 }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.48 }}
+                  />
+                </AnimatePresence>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-7 text-white">
+                  <p className="text-xs uppercase tracking-[0.16em] text-white/60">Stylist · {activeGallery.stylist}</p>
+                  <h3 className="mt-2 text-3xl font-semibold">{activeGallery.title}</h3>
                 </div>
-              </article>
+              </div>
+              <div className="flex flex-col justify-between p-7 text-white sm:p-9">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#d4a860]">Featured project</p>
+                  <p className="mt-5 text-lg leading-8 text-white/65">Explore a selection of recent transformations, each shaped through a personal consultation and finished with meticulous care.</p>
+                </div>
+                <div className="mt-8 flex items-center justify-between">
+                  <span className="text-sm text-white/45">{String(galleryIndex + 1).padStart(2, "0")} / {String(GALLERY.length).padStart(2, "0")}</span>
+                  <div className="flex gap-2">
+                    <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => changeGallery(-1)} className="grid size-11 place-items-center rounded-full border border-white/20 hover:bg-white/10" aria-label="Previous gallery project"><ChevronLeft className="size-5" /></motion.button>
+                    <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => changeGallery(1)} className="grid size-11 place-items-center rounded-full bg-[#d4a860] text-[#1f1f1c] hover:bg-[#e4bd78]" aria-label="Next gallery project"><ChevronRight className="size-5" /></motion.button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+            {GALLERY.map((project, index) => (
+              <motion.button
+                key={project.title}
+                type="button"
+                onClick={() => setGalleryIndex(index)}
+                whileHover={{ y: -4 }}
+                whileTap={{ scale: 0.96 }}
+                className={`group relative h-28 overflow-hidden rounded-2xl border-2 text-left transition ${index === galleryIndex ? "border-[#d4a860]" : "border-transparent hover:border-[#d4a860]/55"}`}
+                aria-label={`Show ${project.title}`}
+              >
+                <img src={project.image} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 p-3 text-xs font-semibold text-white">{project.title}</span>
+              </motion.button>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section id="feedback" className="scroll-mt-24 bg-[#e9dfd1] px-5 py-24 sm:px-8 lg:py-32">
-        <div className="mx-auto max-w-7xl">
+        <Reveal className="mx-auto max-w-7xl">
           <SectionHeading eyebrow="Client Feedback" title="The after-photo says it all." description="Kind words and fresh looks from clients who trusted us with their beauty routine." />
-          <div className="mt-14 grid gap-6 lg:grid-cols-3">
-            {TESTIMONIALS.map((testimonial) => (
-              <article key={testimonial.name} className="overflow-hidden rounded-[28px] bg-[#f8f5ef]">
-                <div className="relative h-72">
-                  <img src={testimonial.photo} alt={`${testimonial.name} after their haircut`} className="h-full w-full object-cover" />
+          <div className="mt-14 overflow-hidden rounded-[32px] bg-[#f8f5ef]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.article
+                key={activeTestimonial.name}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -24 }}
+                whileHover={{ y: -5 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.48 }}
+                className="grid transition-shadow hover:shadow-[0_22px_55px_-36px_rgba(31,31,28,.55)] lg:grid-cols-[0.85fr_1.15fr]"
+              >
+                <div className="relative min-h-[420px] overflow-hidden">
+                  <img src={activeTestimonial.image} alt={`${activeTestimonial.name} after their haircut`} className="h-full w-full object-cover" />
                   <span className="absolute right-5 top-5 rounded-full bg-white/90 px-3 py-2 text-xs font-bold text-[#1f1f1c] shadow-sm">After photo</span>
                 </div>
-                <div className="p-7">
+                <div className="flex flex-col justify-center p-7 sm:p-12">
                   <div className="flex gap-1 text-[#c18b39]" aria-label="5 out of 5 stars">
-                    {Array.from({ length: 5 }).map((_, index) => <Star key={index} className="size-4 fill-current" aria-hidden="true" />)}
+                    {Array.from({ length: 5 }).map((_, index) => <Star key={index} className="size-5 fill-current" aria-hidden="true" />)}
                   </div>
-                  <blockquote className="mt-5 text-base leading-7 text-[#4f4c46]">“{testimonial.review}”</blockquote>
-                  <div className="mt-6 border-t border-black/8 pt-5">
-                    <p className="font-semibold">{testimonial.name}</p>
-                    <p className="mt-1 text-xs uppercase tracking-[0.14em] text-[#9a6a28]">{testimonial.service}</p>
+                  <blockquote className="mt-7 text-2xl leading-[1.55] tracking-[-0.02em] text-[#3f3c37] sm:text-3xl">“{activeTestimonial.review}”</blockquote>
+                  <div className="mt-8 border-t border-black/8 pt-6">
+                    <p className="font-semibold">{activeTestimonial.name}</p>
+                    <p className="mt-1 text-xs uppercase tracking-[0.14em] text-[#9a6a28]">{activeTestimonial.service}</p>
+                  </div>
+                  <div className="mt-8 flex items-center justify-between">
+                    <div className="flex gap-2">
+                      {TESTIMONIALS.map((testimonial, index) => (
+                        <button key={testimonial.name} type="button" onClick={() => setTestimonialIndex(index)} className={`h-2 rounded-full transition-all ${index === testimonialIndex ? "w-7 bg-[#9a6a28]" : "w-2 bg-black/20 hover:bg-black/40"}`} aria-label={`Show testimonial from ${testimonial.name}`} aria-current={index === testimonialIndex} />
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => changeTestimonial(-1)} className="grid size-11 place-items-center rounded-full border border-black/10 hover:bg-black/5" aria-label="Previous testimonial"><ChevronLeft className="size-5" /></motion.button>
+                      <motion.button type="button" whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }} onClick={() => changeTestimonial(1)} className="grid size-11 place-items-center rounded-full bg-[#1f1f1c] text-white hover:bg-[#3b3934]" aria-label="Next testimonial"><ChevronRight className="size-5" /></motion.button>
+                    </div>
                   </div>
                 </div>
-              </article>
-            ))}
+              </motion.article>
+            </AnimatePresence>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <section id="contact" className="scroll-mt-24 px-5 py-24 sm:px-8 lg:py-32">
-        <div className="mx-auto max-w-7xl">
+        <Reveal className="mx-auto max-w-7xl">
           <div className="grid gap-14 lg:grid-cols-[1fr_0.82fr]">
             <div>
               <SectionHeading eyebrow="Outlets & Contact" title="Your nearest Neo Saloon." description="Visit one of our welcoming studios or send us a note. Our concierge team will help with appointments, services, and any questions." />
@@ -641,14 +712,14 @@ export default function Home() {
                   How can we help?
                   <textarea name="message" required rows={4} className="resize-none rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 outline-none transition placeholder:text-white/30 focus:border-[#d4a860]" placeholder="Tell us about your visit..." />
                 </label>
-                <button type="submit" className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-[#d4a860] px-6 text-sm font-bold text-[#1f1f1c] transition hover:bg-[#e4bd78]">
-                  Send Inquiry <ArrowRight className="size-4" aria-hidden="true" />
-                </button>
+                <motion.button type="submit" whileHover={{ y: -3, scale: 1.01 }} whileTap={{ scale: 0.96 }} className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-[#d4a860] px-6 text-sm font-bold text-[#1f1f1c] shadow-[0_12px_35px_-18px_rgba(212,168,96,.9)] transition hover:bg-[#e4bd78]">
+                  Send Message <ArrowRight className="size-4" aria-hidden="true" />
+                </motion.button>
                 {contactFeedback ? <p className="text-sm text-[#d4a860]" role="status">{contactFeedback}</p> : null}
               </form>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <footer className="bg-[#171714] px-5 py-10 text-white sm:px-8">
@@ -685,9 +756,9 @@ export default function Home() {
               <label className="grid gap-2 text-sm font-medium">Email<input type="email" name="email" required autoComplete="email" className="h-12 rounded-xl border border-black/10 bg-white px-4 outline-none focus:border-[#9a6a28]" placeholder="you@example.com" /></label>
               <label className="grid gap-2 text-sm font-medium">Password<input type="password" name="password" required minLength={authView === "register" ? 8 : 1} autoComplete={authView === "login" ? "current-password" : "new-password"} className="h-12 rounded-xl border border-black/10 bg-white px-4 outline-none focus:border-[#9a6a28]" placeholder={authView === "register" ? "At least 8 characters" : "Your password"} /></label>
               {authFeedback ? <p className={`rounded-xl px-4 py-3 text-sm ${authFeedback.startsWith("Your account") ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`} role="status">{authFeedback}</p> : null}
-              <button type="submit" disabled={isSubmitting} className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-[#1f1f1c] px-6 text-sm font-bold text-white disabled:opacity-60">
+              <motion.button type="submit" disabled={isSubmitting} whileHover={{ y: -2 }} whileTap={{ scale: 0.96 }} className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-[#1f1f1c] px-6 text-sm font-bold text-white disabled:opacity-60">
                 {isSubmitting ? "Please wait…" : authView === "login" ? "Sign In" : "Create Account"} <ChevronRight className="size-4" />
-              </button>
+              </motion.button>
             </form>
             <p className="mt-6 text-center text-sm text-[#716d65]">
               {authView === "login" ? "New to Neo Saloon?" : "Already have an account?"}
