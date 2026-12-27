@@ -13,11 +13,13 @@ if (!connectionString) {
 }
 
 const adapter = new PrismaPg({ connectionString });
+const cachedPrisma = globalForPrisma.prisma;
 const prisma =
-  globalForPrisma.prisma ||
-  new PrismaClient({
-    adapter,
-  });
+  cachedPrisma && typeof cachedPrisma.serviceCategory === "object"
+    ? cachedPrisma
+    : new PrismaClient({
+        adapter,
+      });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 

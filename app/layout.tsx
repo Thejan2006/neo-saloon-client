@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Neo Saloon | Client portal",
-  description: "Your personal Neo Saloon client space.",
+  title: "Neo Saloon | Beauty, beautifully yours",
+  description: "Explore Neo Saloon services, artist portfolios, client transformations, and studio locations.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
