@@ -27,7 +27,7 @@ export const SALON_CONTENT = {
   ],
   about: {
     // 👉 REPLACE WITH YOUR OWN IMAGE: "/images/about-salon.jpg"
-    image: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1200&q=85",
+    image: "https://images.unsplash.com/photo-1648243652780-c7f10cf8d33a?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
   },
   owner: {
     name: "Elena Marlow",
