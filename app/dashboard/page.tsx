@@ -234,10 +234,10 @@ export default function ClientDashboard() {
                           </p>
                         </div>
                         <span className="shrink-0 text-sm font-semibold">
-                          {Number(service.price).toLocaleString("en-US", {
-                            style: "currency",
-                            currency: "USD",
-                          })}
+                          {`Rs ${Number(service.price).toLocaleString("en-US", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}`}
                         </span>
                       </div>
                       <p className="mt-3 text-xs text-muted-foreground">
