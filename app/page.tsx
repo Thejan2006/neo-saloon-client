@@ -40,30 +40,30 @@ const SERVICES = [
     title: "Haircuts & Styling",
     description: "Precision cuts and finishing tailored to your face, lifestyle, and texture.",
     items: [
-      { name: "Signature Haircut", duration: "45 min", price: "$55" },
-      { name: "Blowout & Style", duration: "45 min", price: "$48" },
-      { name: "Curly Hair Shape", duration: "60 min", price: "$72" },
-      { name: "Event Updo", duration: "75 min", price: "$95" },
+      { name: "Signature Haircut", duration: "45 min", price: "Rs 55" },
+      { name: "Blowout & Style", duration: "45 min", price: "Rs 48" },
+      { name: "Curly Hair Shape", duration: "60 min", price: "Rs 72" },
+      { name: "Event Updo", duration: "75 min", price: "Rs 95" },
     ],
   },
   {
     title: "Color & Treatments",
     description: "Dimensional color, restorative care, and healthy shine from root to tip.",
     items: [
-      { name: "Global Color", duration: "120 min", price: "$110" },
-      { name: "Balayage / Highlights", duration: "150 min", price: "$165" },
-      { name: "Gloss & Tone", duration: "45 min", price: "$58" },
-      { name: "Bond Repair Treatment", duration: "50 min", price: "$65" },
+      { name: "Global Color", duration: "120 min", price: "Rs 110" },
+      { name: "Balayage / Highlights", duration: "150 min", price: "Rs 165" },
+      { name: "Gloss & Tone", duration: "45 min", price: "Rs 58" },
+      { name: "Bond Repair Treatment", duration: "50 min", price: "Rs 65" },
     ],
   },
   {
     title: "Skin & Nail Care",
     description: "Polished essentials and restorative rituals for a complete salon experience.",
     items: [
-      { name: "Express Facial", duration: "40 min", price: "$60" },
-      { name: "Classic Manicure", duration: "35 min", price: "$32" },
-      { name: "Spa Pedicure", duration: "55 min", price: "$48" },
-      { name: "Brow Shape & Tint", duration: "30 min", price: "$38" },
+      { name: "Express Facial", duration: "40 min", price: "Rs 60" },
+      { name: "Classic Manicure", duration: "35 min", price: "Rs 32" },
+      { name: "Spa Pedicure", duration: "55 min", price: "Rs 48" },
+      { name: "Brow Shape & Tint", duration: "30 min", price: "Rs 38" },
     ],
   },
 ];
@@ -749,8 +749,8 @@ export default function Home() {
             <form onSubmit={authView === "login" ? handleLogin : handleRegister} className="mt-7 grid gap-5">
               {authView === "register" ? (
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="grid gap-2 text-sm font-medium">First name<input name="firstName" required maxLength={50} className="h-12 rounded-xl border border-black/10 bg-white px-4 outline-none focus:border-[#9a6a28]" /></label>
-                  <label className="grid gap-2 text-sm font-medium">Last name<input name="lastName" required className="h-12 rounded-xl border border-black/10 bg-white px-4 outline-none focus:border-[#9a6a28]" /></label>
+                  <label className="grid min-w-0 gap-2 text-sm font-medium">First name<input name="firstName" required maxLength={50} className="h-12 w-full min-w-0 rounded-xl border border-black/10 bg-white px-4 outline-none focus:border-[#9a6a28]" /></label>
+                  <label className="grid min-w-0 gap-2 text-sm font-medium">Last name<input name="lastName" required className="h-12 w-full min-w-0 rounded-xl border border-black/10 bg-white px-4 outline-none focus:border-[#9a6a28]" /></label>
                 </div>
               ) : null}
               <label className="grid gap-2 text-sm font-medium">Email<input type="email" name="email" required autoComplete="email" className="h-12 rounded-xl border border-black/10 bg-white px-4 outline-none focus:border-[#9a6a28]" placeholder="you@example.com" /></label>
